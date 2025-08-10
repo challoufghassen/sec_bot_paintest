@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Details - Security Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <h1 class="text-2xl font-bold text-gray-900">🛡️ SecurityScanner Pro</h1>
+                        </div>
+                    </div>
+                    <nav class="flex space-x-8">
+                        <a href="/" class="text-gray-500 hover:text-gray-700">Scanner</a>
+                        <a href="/scans" class="text-gray-500 hover:text-gray-700">Scan History</a>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <div class="px-4 py-6 sm:px-0">
+                <!-- Scan Overview -->
+                <div class="bg-white overflow-hidden shadow rounded-lg mb-6">
+                    <div class="px-4 py-5 sm:p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">Scan Details</h3>
+                            <a href="/report/{{ scan.scan_id }}" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+                                📄 Download Report
+                            </a>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-medium text-gray-900 mb-2">Scan Information</h4>
+                                <dl class="space-y-2">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Target URL:</dt>
+                                        <dd class="text-sm text-gray-900">{{ scan.target_url }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Scan Type:</dt>
+                                        <dd class="text-sm text-gray-900">{{ scan.scan_type.upper() }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Status:</dt>
+                                        <dd class="text-sm text-gray-900">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                                {% if scan.status == 'completed' %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                                {{ scan.status.title() }}
+                                            </span>
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Scan Date:</dt>
+                                        <dd class="text-sm text-gray-900">{{ scan.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-medium text-gray-900 mb-2">Summary</h4>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-gray-500">Total Vulnerabilities:</span>
+                                        <span class="text-sm font-medium text-gray-900">{{ vulnerabilities|length }}</span>
+                                    </div>
+                                    {% set critical_count = vulnerabilities|selectattr("severity", "equalto", "Critical")|list|length %}
+                                    {% set high_count = vulnerabilities|selectattr("severity", "equalto", "High")|list|length %}
+                                    {% set medium_count = vulnerabilities|selectattr("severity", "equalto", "Medium")|list|length %}
+                                    {% set low_count = vulnerabilities|selectattr("severity", "equalto", "Low")|list|length %}
+                                    
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-red-600">Critical:</span>
+                                        <span class="text-sm font-medium text-red-600">{{ critical_count }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-orange-600">High:</span>
+                                        <span class="text-sm font-medium text-orange-600">{{ high_count }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-yellow-600">Medium:</span>
+                                        <span class="text-sm font-medium text-yellow-600">{{ medium_count }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-green-600">Low:</span>
+                                        <span class="text-sm font-medium text-green-600">{{ low_count }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vulnerabilities -->
+                {% if vulnerabilities %}
+                <div class="bg-white overflow-hidden shadow rounded-lg mb-6">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">🚨 Vulnerabilities Found</h3>
+                        <div class="space-y-4">
+                            {% for vuln in vulnerabilities %}
+                            <div class="border rounded-lg p-4 
+                                {% if vuln.severity == 'Critical' %}border-red-200 bg-red-50
+                                {% elif vuln.severity == 'High' %}border-orange-200 bg-orange-50
+                                {% elif vuln.severity == 'Medium' %}border-yellow-200 bg-yellow-50
+                                {% else %}border-green-200 bg-green-50{% endif %}">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-medium text-gray-900">{{ vuln.name }}</h4>
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full
+                                        {% if vuln.severity == 'Critical' %}bg-red-100 text-red-800
+                                        {% elif vuln.severity == 'High' %}bg-orange-100 text-orange-800
+                                        {% elif vuln.severity == 'Medium' %}bg-yellow-100 text-yellow-800
+                                        {% else %}bg-green-100 text-green-800{% endif %}">
+                                        {{ vuln.severity }}
+                                    </span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">{{ vuln.description }}</p>
+                                {% if vuln.payload %}
+                                <div class="mb-2">
+                                    <span class="text-xs font-medium text-gray-500">Payload:</span>
+                                    <code class="block mt-1 p-2 bg-gray-100 rounded text-xs font-mono">{{ vuln.payload }}</code>
+                                </div>
+                                {% endif %}
+                                {% if vuln.evidence %}
+                                <div class="mb-2">
+                                    <span class="text-xs font-medium text-gray-500">Evidence:</span>
+                                    <p class="text-xs text-gray-600 mt-1">{{ vuln.evidence }}</p>
+                                </div>
+                                {% endif %}
+                                {% if vuln.remediation %}
+                                <div>
+                                    <span class="text-xs font-medium text-gray-500">Remediation:</span>
+                                    <p class="text-xs text-gray-600 mt-1">{{ vuln.remediation }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Raw Results -->
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">📊 Raw Scan Results</h3>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <pre class="text-xs text-gray-700 whitespace-pre-wrap">{{ results | tojson(indent=2) }}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

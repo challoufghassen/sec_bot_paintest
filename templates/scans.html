@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan History - Security Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-slate-900 transition-all duration-300" x-data="{ darkMode: false, showDeleteConfirm: false }" :class="{ 'dark': darkMode }">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-lg border-b border-gray-200/50 dark:border-gray-700/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-6">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                            <span class="text-white text-xl">🛡️</span>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">SecurityScanner Pro</h1>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Advanced Web Application Security Testing</p>
+                        </div>
+                    </div>
+                    <nav class="flex items-center space-x-6">
+                        <a href="/" class="text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">Scanner</a>
+                        <a href="/scans" class="text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">Scan History</a>
+                        <!-- Dark Mode Toggle -->
+                        <button @click="darkMode = !darkMode" class="p-3 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200 shadow-sm">
+                            <span x-show="!darkMode" class="text-lg">🌙</span>
+                            <span x-show="darkMode" class="text-lg">☀️</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
+            <div class="px-4 py-6 sm:px-0">
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm overflow-hidden shadow-xl rounded-2xl border border-gray-200/50 dark:border-gray-700/50">
+                    <div class="px-6 py-8 sm:p-8">
+                        <div class="flex justify-between items-center mb-8">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-gradient-to-r from-purple-400 to-pink-500 rounded-lg flex items-center justify-center">
+                                    <span class="text-white text-sm">📊</span>
+                                </div>
+                                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">Scan History</h3>
+                            </div>
+                            {% if scans %}
+                            <button @click="showDeleteConfirm = true" class="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg">
+                                🗑️ Delete All History
+                            </button>
+                            {% endif %}
+                        </div>
+                        
+                        {% if scans %}
+                        <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-600">
+                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-600">
+                                <thead class="bg-gradient-to-r from-gray-50 to-blue-50 dark:from-gray-700 dark:to-gray-800">
+                                    <tr>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Target URL</th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Scan Type</th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Date</th>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-600">
+                                    {% for scan in scans %}
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                                            <a href="{{ scan.target_url }}" target="_blank" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                                                {{ scan.target_url[:50] }}{% if scan.target_url|length > 50 %}...{% endif %}
+                                            </a>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800 dark:from-blue-800 dark:to-blue-900 dark:text-blue-200">
+                                                {{ scan.scan_type.upper() }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full 
+                                                {% if scan.status == 'completed' %}bg-gradient-to-r from-green-100 to-green-200 text-green-800 dark:from-green-800 dark:to-green-900 dark:text-green-200{% else %}bg-gradient-to-r from-yellow-100 to-yellow-200 text-yellow-800 dark:from-yellow-800 dark:to-yellow-900 dark:text-yellow-200{% endif %}">
+                                                {{ scan.status.title() }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 font-medium">
+                                            {{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
+                                            <a href="/scan/{{ scan.scan_id }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 font-semibold">View</a>
+                                            <a href="/report/{{ scan.scan_id }}" class="text-green-600 dark:text-green-400 hover:text-green-900 dark:hover:text-green-300 font-semibold">Report</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-16">
+                            <div class="text-6xl mb-6">📊</div>
+                            <h4 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">No Scans Yet</h4>
+                            <p class="text-gray-600 dark:text-gray-400 mb-8 text-lg">Start your first security scan to see results here.</p>
+                            <a href="/" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold px-8 py-4 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg">
+                                🚀 Start Scanning
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Delete Confirmation Modal -->
+        <div x-show="showDeleteConfirm" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" x-transition>
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-md mx-4 shadow-2xl border border-gray-200 dark:border-gray-600">
+                <div class="text-center">
+                    <div class="text-6xl mb-4">⚠️</div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Delete All Scan History?</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-8">This action cannot be undone. All scan results and reports will be permanently deleted.</p>
+                    <div class="flex space-x-4">
+                        <button @click="showDeleteConfirm = false" class="flex-1 bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold px-4 py-3 rounded-xl hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors">
+                            Cancel
+                        </button>
+                        <button @click="deleteAllScans()" class="flex-1 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold px-4 py-3 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg">
+                            Delete All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function deleteAllScans() {
+            try {
+                const response = await fetch('/scans/delete-all', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('All scan history deleted successfully!');
+                    location.reload();
+                } else {
+                    alert('Failed to delete scan history: ' + data.error);
+                }
+            } catch (error) {
+                alert('Network error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

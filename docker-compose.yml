@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  security-scanner:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./reports:/app/reports
+      - ./security_scanner.db:/app/security_scanner.db
+    environment:
+      - FLASK_ENV=production
+    restart: unless-stopped
+    
+  # Optional: Add a database service for production
+  # postgres:
+  #   image: postgres:13
+  #   environment:
+  #     POSTGRES_DB: security_scanner
+  #     POSTGRES_USER: scanner
+  #     POSTGRES_PASSWORD: secure_password
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+
+# volumes:
+#   postgres_data:
